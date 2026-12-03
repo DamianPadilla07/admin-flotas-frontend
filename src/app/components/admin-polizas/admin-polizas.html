@@ -1,34 +1,75 @@
-<div style="max-width: 600px; margin: 30px auto; padding: 20px; font-family: Arial, sans-serif; border: 1px solid #ccc; border-radius: 8px; background: #f9f9f9;">
-  <h2 style="text-align: center; color: #333;">Registro de Pólizas</h2>
-  
-  <form (ngSubmit)="guardarPoliza()">
-    
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Pertenece a la Aseguradora:</label>
-      <select [(ngModel)]="poliza.aseguradora.id" name="aseguradoraId" required style="width: 100%; padding: 8px; box-sizing: border-box;">
-        <option [ngValue]="null">Seleccione Aseguradora</option>
-        <option *ngFor="let a of aseguradoras" [ngValue]="a.id">{{ a.nombre }}</option>
-      </select>
+<div class="saas-grid-2">
+  <div class="saas-card">
+    <div class="card-head">
+      <h2>Nueva Póliza de Seguro</h2>
+      <p>Define el techo de cobertura y vigencia para los vehículos.</p>
     </div>
 
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Número de Póliza:</label>
-      <input type="text" [(ngModel)]="poliza.numeroPoliza" name="numero" required placeholder="Ej: POL-999" style="width: 100%; padding: 8px; box-sizing: border-box;" />
+    <div *ngIf="mensajeExito" class="alert-ok">{{ mensajeExito }}</div>
+    <div *ngIf="mensajeError" class="alert-err">{{ mensajeError }}</div>
+
+    <form (ngSubmit)="guardarPoliza()" class="saas-form">
+      <div class="field">
+        <label>Aseguradora</label>
+        <select [(ngModel)]="poliza.aseguradora.id" name="aseguradoraId" required>
+          <option [ngValue]="null">Seleccione una Aseguradora</option>
+          <option *ngFor="let a of aseguradoras" [ngValue]="a.id">{{ a.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Número de Póliza</label>
+        <input type="text" [(ngModel)]="poliza.numeroPoliza" name="numero" required placeholder="Ej: POL-2026-01" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Monto Cobertura ($)</label>
+          <input type="number" [(ngModel)]="poliza.montoCobertura" name="cobertura" required placeholder="25000" />
+        </div>
+        <div class="field">
+          <label>Fecha de Expiración</label>
+          <input type="date" [(ngModel)]="poliza.fechaExpiracion" name="fechaExpiracion" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="cargando">
+        {{ cargando ? 'Guardando...' : 'Registrar Póliza' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="saas-card">
+    <div class="card-head row-between">
+      <div>
+        <h2>Pólizas Vigentes</h2>
+        <p>Contratos disponibles para asignar a la flota.</p>
+      </div>
+      <span class="badge-count">{{ polizas.length }} registros</span>
     </div>
 
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Monto de Cobertura ($):</label>
-      <input type="number" [(ngModel)]="poliza.montoCobertura" name="cobertura" required placeholder="Ej: 15000" style="width: 100%; padding: 8px; box-sizing: border-box;" />
+    <div class="table-wrap" *ngIf="polizas.length > 0; else vacioPol">
+      <table>
+        <thead>
+          <tr>
+            <th>N° PÓLIZA</th>
+            <th>ASEGURADORA</th>
+            <th>COBERTURA</th>
+            <th>EXPIRACIÓN</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of polizas">
+            <td><strong>{{ p.numeroPoliza }}</strong></td>
+            <td>{{ p.aseguradora?.nombre || '—' }}</td>
+            <td class="txt-green">${{ p.montoCobertura | number: '1.2-2' }}</td>
+            <td>{{ p.fechaExpiracion }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-
-    <!-- input para la Fecha de Expiración -->
-    <div style="margin-bottom: 20px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Fecha de Expiración:</label>
-      <input type="date" [(ngModel)]="poliza.fechaExpiracion" name="fechaExpiracion" required style="width: 100%; padding: 8px; box-sizing: border-box;" />
-    </div>
-
-    <button type="submit" style="width: 100%; background-color: #ff9800; color: white; padding: 10px; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;">
-      Registrar Póliza
-    </button>
-  </form>
+    <ng-template #vacioPol>
+      <p class="empty-msg">No hay pólizas registradas.</p>
+    </ng-template>
+  </div>
 </div>

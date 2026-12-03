@@ -1,0 +1,92 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-badge">CORE SYSTEM</div>
+      <h1>Gestión de Flotas</h1>
+      <p>Plataforma de Auditoría Financiera y Control Operativo</p>
+    </div>
+
+    <div class="tabs-auth">
+      <button
+        type="button"
+        [class.activo]="!modoRegistro"
+        (click)="modoRegistro = false; mensajeError = ''"
+      >
+        Iniciar Sesión
+      </button>
+      <button
+        type="button"
+        [class.activo]="modoRegistro"
+        (click)="modoRegistro = true; mensajeError = ''; mensajeExito = ''"
+      >
+        Registrar Usuario
+      </button>
+    </div>
+
+    <div *ngIf="mensajeError" class="alerta error">{{ mensajeError }}</div>
+    <div *ngIf="mensajeExito" class="alerta exito">{{ mensajeExito }}</div>
+
+    <form *ngIf="!modoRegistro" (ngSubmit)="iniciarSesion()" class="form-auth">
+      <div class="campo">
+        <label>Correo Institucional</label>
+        <input
+          type="email"
+          name="correo"
+          [(ngModel)]="credenciales.correo"
+          placeholder="admin@flotas.ec"
+          required
+        />
+      </div>
+
+      <div class="campo">
+        <label>Contraseña</label>
+        <input
+          type="password"
+          name="contrasena"
+          [(ngModel)]="credenciales.contrasena"
+          placeholder="••••••••"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-primario" [disabled]="cargando">
+        {{ cargando ? 'Verificando...' : 'Ingresar al Sistema' }}
+      </button>
+    </form>
+
+    <form *ngIf="modoRegistro" (ngSubmit)="registrarUsuario()" class="form-auth">
+      <div class="fila-doble">
+        <div class="campo">
+          <label>Nombre</label>
+          <input type="text" name="nombre" [(ngModel)]="nuevoUsuario.nombre" required />
+        </div>
+        <div class="campo">
+          <label>Apellido</label>
+          <input type="text" name="apellido" [(ngModel)]="nuevoUsuario.apellido" required />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label>Correo Electrónico</label>
+        <input type="email" name="regCorreo" [(ngModel)]="nuevoUsuario.correo" required />
+      </div>
+
+      <div class="campo">
+        <label>Rol Operativo</label>
+        <select name="rol" [(ngModel)]="nuevoUsuario.rol" required>
+          <option value="ADMINISTRADOR">Administrador (Acceso Total y Motor Core)</option>
+          <option value="JEFE_TALLER">Jefe de Taller (Gestión Operativa y Reparaciones)</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Contraseña</label>
+        <input type="password" name="regPass" [(ngModel)]="nuevoUsuario.contrasena" required />
+      </div>
+
+      <button type="submit" class="btn-primario" [disabled]="cargando">
+        {{ cargando ? 'Guardando...' : 'Crear Cuenta' }}
+      </button>
+    </form>
+  </div>
+</div>

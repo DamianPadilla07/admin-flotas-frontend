@@ -1,57 +1,110 @@
-<div style="max-width: 600px; margin: 30px auto; padding: 20px; font-family: Arial, sans-serif; border: 1px solid #ccc; border-radius: 8px; background: #f9f9f9;">
-  <h2 style="text-align: center; color: #333;">Gestión de Flotas - Registro de Vehículos</h2>
-  
-  <form (ngSubmit)="guardarVehiculo()">
-    
-    <!-- Placa -->
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Placa:</label>
-      <input type="text" [(ngModel)]="vehiculo.placa" name="placa" required placeholder="Ej: ABC-1234" style="width: 100%; padding: 8px; box-sizing: border-box;" />
+<div class="core-page-head">
+  <div>
+    <h1>Parque Automotor Institucional</h1>
+    <p>Registro de unidades, asignación de pólizas, presupuesto anual y umbrales de depreciación.</p>
+  </div>
+</div>
+
+<div class="saas-grid-2">
+  <div class="saas-card">
+    <div class="card-head">
+      <h2>Registrar Unidad</h2>
+      <p>El umbral mínimo permitido por el motor financiero es $1,000.00.</p>
     </div>
 
-    <!-- Modelo -->
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Modelo:</label>
-      <input type="text" [(ngModel)]="vehiculo.modelo" name="modelo" required placeholder="Ej: Chevrolet Luv" style="width: 100%; padding: 8px; box-sizing: border-box;" />
+    <div *ngIf="mensajeExito" class="alert-ok">{{ mensajeExito }}</div>
+    <div *ngIf="mensajeError" class="alert-err">{{ mensajeError }}</div>
+
+    <form (ngSubmit)="guardarVehiculo()" class="saas-form">
+      <div class="field-row">
+        <div class="field">
+          <label>Placa</label>
+          <input type="text" [(ngModel)]="vehiculo.placa" name="placa" required placeholder="Ej: PAA-2026" />
+        </div>
+        <div class="field">
+          <label>Modelo / Año</label>
+          <input type="text" [(ngModel)]="vehiculo.modelo" name="modelo" required placeholder="Ej: Nissan Frontier 2024" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Umbral Depreciación ($)</label>
+          <input type="number" [(ngModel)]="vehiculo.umbralDepreciacion" name="umbralDepreciacion" required min="1000" placeholder="5000" />
+        </div>
+        <div class="field">
+          <label>Presupuesto Anual ($)</label>
+          <input type="number" [(ngModel)]="vehiculo.presupuestoAnual" name="presupuestoAnual" required min="100" placeholder="1000" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Institución Propietaria</label>
+        <select [(ngModel)]="vehiculo.institucion.id" name="institucionId" required>
+          <option [ngValue]="null">Seleccione una Institución</option>
+          <option *ngFor="let inst of instituciones" [ngValue]="inst.id">{{ inst.razonSocial }}</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Aseguradora</label>
+          <select [(ngModel)]="vehiculo.idAseguradora" (ngModelChange)="onAseguradoraChange($event)" name="aseguradoraId">
+            <option [ngValue]="null">Seleccione Aseguradora</option>
+            <option *ngFor="let a of aseguradoras" [ngValue]="a.id">{{ a.nombre }}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Póliza Asignada</label>
+          <select [(ngModel)]="vehiculo.poliza.id" name="polizaId" required>
+            <option [ngValue]="null">Seleccione Póliza</option>
+            <option *ngFor="let p of polizas" [ngValue]="p.id">{{ p.numeroPoliza }} (${{ p.montoCobertura }})</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="cargando">
+        {{ cargando ? 'Guardando...' : 'Registrar Vehículo en el Core' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="saas-card">
+    <div class="card-head row-between">
+      <div>
+        <h2>Flota Registrada</h2>
+        <p>Unidades activas vinculadas al sistema.</p>
+      </div>
+      <span class="badge-count">{{ vehiculos.length }} unidades</span>
     </div>
 
-    <!-- Umbral de Depreciación -->
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Umbral de Depreciación:</label>
-      <input type="number" [(ngModel)]="vehiculo.umbralDepreciacion" name="umbralDepreciacion" required placeholder="Ej: 5000" style="width: 100%; padding: 8px; box-sizing: border-box;" />
+    <div class="table-wrap" *ngIf="vehiculos.length > 0; else vacioVeh">
+      <table>
+        <thead>
+          <tr>
+            <th>PLACA</th>
+            <th>MODELO</th>
+            <th>INSTITUCIÓN</th>
+            <th>PÓLIZA</th>
+            <th>UMBRAL</th>
+            <th>PRESUPUESTO</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let v of vehiculos">
+            <td><strong>{{ v.placa }}</strong></td>
+            <td>{{ v.modelo }}</td>
+            <td>{{ v.institucion?.razonSocial || '—' }}</td>
+            <td>{{ v.poliza?.numeroPoliza || '—' }}</td>
+            <td>${{ v.umbralDepreciacion | number: '1.2-2' }}</td>
+            <td>${{ (v.presupuestoAnual || v.umbralDepreciacion * 0.5) | number: '1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-
-        <!-- Aseguradora -->
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Pertenece a la Institución:</label>
-      <select [(ngModel)]="vehiculo.institucion.id" name="institucionId" required style="width: 100%; padding: 8px; box-sizing: border-box; border-left: 4px solid #673ab7;">
-        <option [ngValue]="null">Seleccione una Institución</option>
-        <option *ngFor="let inst of instituciones" [ngValue]="inst.id">{{ inst.razonSocial }}</option>
-      </select>
-    </div>
-
-    <!-- Selector de Aseguradora -->
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Aseguradora:</label>
-      <select [(ngModel)]="vehiculo.idAseguradora" (ngModelChange)="onAseguradoraChange($event)" name="aseguradoraId" style="width: 100%; padding: 8px; box-sizing: border-box;">
-        <option [ngValue]="null">Seleccione una Aseguradora</option>
-        <option *ngFor="let a of aseguradoras" [ngValue]="a.id">{{ a.nombre }}</option>
-      </select>
-    </div>
-
-    <!-- Selector de Póliza -->
-    <div style="margin-bottom: 20px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Póliza:</label>
-      <select [(ngModel)]="vehiculo.poliza.id" name="polizaId" style="width: 100%; padding: 8px; box-sizing: border-box;">
-        <option [ngValue]="null">Seleccione una Póliza</option>
-        <option *ngFor="let p of polizas" [ngValue]="p.id">{{ p.numeroPoliza }} - Cobertura: ${{ p.montoCobertura }}</option>
-      </select>
-    </div>
-
-    <!-- Botón de Guardar -->
-    <button type="submit" style="width: 100%; background-color: #007bff; color: white; padding: 10px; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;">
-      Registrar Vehículo en el Core
-    </button>
-
-  </form>
+    <ng-template #vacioVeh>
+      <p class="empty-msg">No hay vehículos registrados todavía.</p>
+    </ng-template>
+  </div>
 </div>

@@ -1,19 +1,59 @@
-<div style="max-width: 600px; margin: 30px auto; padding: 20px; font-family: Arial, sans-serif; border: 1px solid #ccc; border-radius: 8px; background: #f9f9f9;">
-  <h2 style="text-align: center; color: #333;">Registro de Aseguradoras</h2>
-  
-  <form (ngSubmit)="guardarAseguradora()">
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Nombre de la Aseguradora:</label>
-      <input type="text" [(ngModel)]="aseguradora.nombre" name="nombre" required placeholder="Ej: Mapfre" style="width: 100%; padding: 8px; box-sizing: border-box;" />
+<div class="saas-grid-2">
+  <div class="saas-card">
+    <div class="card-head">
+      <h2>Nueva Aseguradora</h2>
+      <p>Compañía proveedora de cobertura para siniestros y repuestos.</p>
     </div>
 
-    <div style="margin-bottom: 15px;">
-      <label style="display: block; font-weight: bold; margin-bottom: 5px;">Teléfono de Contacto:</label>
-      <input type="text" [(ngModel)]="aseguradora.telefonoContacto" name="telefono" required placeholder="Ej: 0999999999" style="width: 100%; padding: 8px; box-sizing: border-box;" />
+    <div *ngIf="mensajeExito" class="alert-ok">{{ mensajeExito }}</div>
+    <div *ngIf="mensajeError" class="alert-err">{{ mensajeError }}</div>
+
+    <form (ngSubmit)="guardarAseguradora()" class="saas-form">
+      <div class="field">
+        <label>Nombre de la Aseguradora</label>
+        <input type="text" [(ngModel)]="aseguradora.nombre" name="nombre" required placeholder="Ej: Seguros Equinoccial" />
+      </div>
+
+      <div class="field">
+        <label>Teléfono de Contacto</label>
+        <input type="text" [(ngModel)]="aseguradora.telefonoContacto" name="telefono" required placeholder="Ej: 0999999999" />
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="cargando">
+        {{ cargando ? 'Guardando...' : 'Registrar Aseguradora' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="saas-card">
+    <div class="card-head row-between">
+      <div>
+        <h2>Aseguradoras Activas</h2>
+        <p>Proveedores vinculados a pólizas de flota.</p>
+      </div>
+      <span class="badge-count">{{ aseguradoras.length }} registros</span>
     </div>
 
-    <button type="submit" style="width: 100%; background-color: #28a745; color: white; padding: 10px; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;">
-      Registrar Aseguradora
-    </button>
-  </form>
+    <div class="table-wrap" *ngIf="aseguradoras.length > 0; else vacioAseg">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>ASEGURADORA</th>
+            <th>CONTACTO</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of aseguradoras">
+            <td>#{{ a.id }}</td>
+            <td><strong>{{ a.nombre }}</strong></td>
+            <td>{{ a.telefonoContacto || '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #vacioAseg>
+      <p class="empty-msg">No hay aseguradoras registradas.</p>
+    </ng-template>
+  </div>
 </div>

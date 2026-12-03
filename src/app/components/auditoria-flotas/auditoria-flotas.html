@@ -1,0 +1,370 @@
+<!-- PANTALLA 1: CONFIGURACIÓN DE PARÁMETROS (FIGURA 1) -->
+<section *ngIf="pasoActual === 'configuracion'" class="core-section">
+  <div class="core-header">
+    <div>
+      <div class="core-crumb">Core / Motor de Evaluación de Rentabilidad</div>
+      <h1>Auditoría de Rentabilidad de Flotas</h1>
+      <p>Configuración y ejecución del proceso de auditoría institucional.</p>
+    </div>
+    <span class="fase-badge">
+      {{ authService.esAdministrador() ? 'Fase 01 · Perfil Administrador' : 'Fase 01 · Consulta Jefe de Taller' }}
+    </span>
+  </div>
+
+  <div *ngIf="errorMensaje" class="alerta-error">{{ errorMensaje }}</div>
+
+  <div class="card-panel">
+    <div class="card-titulo-bloque">
+      <div class="icono-azul">📄</div>
+      <div>
+        <h2>Parámetros de auditoría</h2>
+        <p>Seleccione la institución para iniciar el motor de cruce de datos financieros y operativos.</p>
+      </div>
+    </div>
+
+    <div class="grid-parametros">
+      <div class="campo-param">
+        <label for="institucionSelect">Institución Cliente</label>
+        <select id="institucionSelect" [(ngModel)]="institucionSeleccionada">
+          <option [ngValue]="null">Todas las instituciones (Consolidado Global)</option>
+          <option *ngFor="let inst of instituciones" [ngValue]="inst.id">
+            {{ inst.razonSocial }}
+          </option>
+        </select>
+        <small>Institución cuyos registros serán procesados.</small>
+      </div>
+
+      <div class="campo-param">
+        <label>Rango de fechas de auditoría</label>
+        <div class="rango-fechas">
+          <input type="date" [(ngModel)]="fechaInicio" />
+          <span>a</span>
+          <input type="date" [(ngModel)]="fechaFin" />
+        </div>
+        <small>Periodo fiscal y operativo que será evaluado.</small>
+      </div>
+    </div>
+
+    <div class="barra-ejecucion">
+      <div class="estado-listo">
+        <span class="check-verde">✓</span>
+        <span>Parámetros listos para procesamiento</span>
+      </div>
+      <button
+        type="button"
+        class="btn-ejecutar"
+        (click)="ejecutarAuditoriaCore()"
+        [disabled]="cargando"
+      >
+        {{ cargando ? 'Procesando motor Core...' : '▶ Ejecutar Auditoría Core' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="footer-marca">CORE SYSTEM · MOTOR DE EVALUACIÓN DE RENTABILIDAD · 2026</div>
+</section>
+
+<!-- PANTALLA 2: REPORTE CONSOLIDADO Y KPIS (FIGURA 2) -->
+<section *ngIf="pasoActual === 'resultados' && resumen" class="core-section">
+  <div class="core-header">
+    <div>
+      <div class="core-crumb">
+        <button type="button" class="link-crumb" (click)="volverAConfiguracion()">Core</button>
+        / Resultados
+      </div>
+      <h1>Reporte Consolidado - {{ resumen.institucionNombre }}</h1>
+      <p>Resumen general del análisis financiero y operativo de la flota ({{ fechaInicio }} al {{ fechaFin }}).</p>
+    </div>
+    <div class="acciones-top no-print">
+      <button type="button" class="btn-outline" (click)="volverAConfiguracion()">
+        ← Cambiar Parámetros
+      </button>
+      <button
+        *ngIf="authService.esAdministrador()"
+        type="button"
+        class="btn-outline"
+        (click)="exportarPdf()"
+      >
+        ⬇ Exportar a PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="grid-kpis-3">
+    <div class="kpi-box">
+      <div class="kpi-icono azul">🚘</div>
+      <div class="kpi-info">
+        <span class="kpi-label">Vehículos Evaluados</span>
+        <strong class="kpi-numero azul">{{ resumen.vehiculosEvaluados }}</strong>
+        <small>Total de unidades analizadas</small>
+      </div>
+    </div>
+
+    <div class="kpi-box">
+      <div class="kpi-icono verde">$</div>
+      <div class="kpi-info">
+        <span class="kpi-label">Ahorro por Seguros</span>
+        <strong class="kpi-numero verde">${{ resumen.ahorroPorSeguros | number: '1.2-2' }}</strong>
+        <small>Coberturas aplicadas</small>
+      </div>
+    </div>
+
+    <div class="kpi-box">
+      <div class="kpi-icono rojo">⚠</div>
+      <div class="kpi-info">
+        <span class="kpi-label">Pérdidas Operativas</span>
+        <strong class="kpi-numero rojo">${{ resumen.perdidasOperativas | number: '1.2-2' }}</strong>
+        <small>Costos operativos identificados</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-panel">
+    <div class="tabla-header">
+      <div>
+        <h2>Evaluación individual de vehículos</h2>
+        <p>Resultados del algoritmo de rentabilidad y cruce entre tablas. Haz clic en un vehículo para ver su desglose.</p>
+      </div>
+      <span class="conteo-pill">{{ auditorias.length }} registros encontrados</span>
+    </div>
+
+    <div class="tabla-scroll" *ngIf="auditorias.length > 0; else sinVehiculos">
+      <table>
+        <thead>
+          <tr>
+            <th>PLACA</th>
+            <th>MODELO</th>
+            <th>PRESUPUESTO</th>
+            <th>GASTO NETO</th>
+            <th>BALANCE</th>
+            <th>CRUCE DE TABLAS</th>
+            <th>RIESGO</th>
+            <th>ESTADO SUGERIDO</th>
+            <th class="no-print">TRAZABILIDAD</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let item of auditorias"
+            class="fila-clickeable"
+            (click)="verDetalleVehiculo(item)"
+          >
+            <td><strong>{{ item.placa }}</strong></td>
+            <td>{{ item.modelo }}</td>
+            <td>${{ (item.presupuestoAnual ?? 0) | number: '1.2-2' }}</td>
+            <td><strong>${{ item.gastoNeto | number: '1.2-2' }}</strong></td>
+            <td [ngClass]="(item.balancePresupuesto ?? 0) < 0 ? 'txt-rojo' : 'txt-verde'">
+              <strong>
+                {{ (item.balancePresupuesto ?? 0) >= 0 ? '+' : '' }}${{ (item.balancePresupuesto ?? 0) | number: '1.2-2' }}
+              </strong>
+            </td>
+            <td>{{ item.hallazgoComparativo || 'Dentro de presupuesto y póliza' }}</td>
+            <td>{{ item.porcentajeRiesgo }}%</td>
+            <td>
+              <span
+                class="estado-pill"
+                [ngClass]="{
+                  'pill-baja': item.estadoSugerido === 'DAR DE BAJA',
+                  'pill-rentable': item.estadoSugerido === 'RENTABLE',
+                  'pill-observacion': item.estadoSugerido === 'EN OBSERVACIÓN'
+                }"
+              >
+                <span class="punto"></span>
+                {{ item.estadoSugerido }}
+              </span>
+            </td>
+            <td class="no-print">
+              <span class="ver-detalle-link">Ver desglose →</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #sinVehiculos>
+      <div class="vacio-box">
+        No se encontraron vehículos registrados para la institución seleccionada.
+      </div>
+    </ng-template>
+
+    <div class="tabla-footer">
+      <span>Mostrando {{ auditorias.length }} de {{ auditorias.length }} vehículos evaluados</span>
+      <span class="estado-completado">Auditoría completada</span>
+    </div>
+  </div>
+
+  <div class="footer-marca">CORE SYSTEM · REPORTE CONSOLIDADO · 2026</div>
+</section>
+
+<!-- PANTALLA 3: DETALLE DE AUDITORÍA INDIVIDUAL (FIGURA 3) -->
+<section *ngIf="pasoActual === 'detalle' && vehiculoSeleccionado" class="core-section">
+  <div class="core-header">
+    <div>
+      <div class="core-crumb">
+        <button type="button" class="link-crumb" (click)="volverAConfiguracion()">Core</button>
+        /
+        <button type="button" class="link-crumb" (click)="volverAResultados()">Resultados</button>
+        / Detalle de Auditoría
+      </div>
+      <h1>Auditoría Vehículo Placa: {{ vehiculoSeleccionado.placa }}</h1>
+      <p>Análisis detallado de gastos, reparaciones y coberturas de seguro.</p>
+    </div>
+
+    <span
+      class="estado-pill grande"
+      [ngClass]="{
+        'pill-baja': vehiculoSeleccionado.estadoSugerido === 'DAR DE BAJA',
+        'pill-rentable': vehiculoSeleccionado.estadoSugerido === 'RENTABLE',
+        'pill-observacion': vehiculoSeleccionado.estadoSugerido === 'EN OBSERVACIÓN'
+      }"
+    >
+      <span class="punto"></span>
+      RECOMENDACIÓN: {{ vehiculoSeleccionado.estadoSugerido }}
+    </span>
+  </div>
+
+  <div class="tabs-detalle">
+    <button
+      type="button"
+      [class.activo]="tabDetalle === 'repuestos'"
+      (click)="tabDetalle = 'repuestos'"
+    >
+      Desglose de Repuestos
+    </button>
+    <button
+      type="button"
+      [class.activo]="tabDetalle === 'tecnicos'"
+      (click)="tabDetalle = 'tecnicos'"
+    >
+      Datos Técnicos
+    </button>
+  </div>
+
+  <div *ngIf="tabDetalle === 'repuestos'" class="card-panel">
+    <div class="card-titulo-bloque">
+      <div class="icono-azul">🔧</div>
+      <div>
+        <h2>Desglose de repuestos y reparaciones</h2>
+        <p>Cruce de información financiera entre costos base y coberturas de seguro.</p>
+      </div>
+    </div>
+
+    <div class="tabla-scroll" *ngIf="vehiculoSeleccionado.detalles.length > 0; else sinReparaciones">
+      <table>
+        <thead>
+          <tr>
+            <th>FECHA</th>
+            <th>REPUESTO / REPARACIÓN</th>
+            <th>COSTO BASE</th>
+            <th>COBERTURA SEGURO</th>
+            <th>PENALIZACIÓN REINCIDENCIA</th>
+            <th>GASTO REAL INSTITUCIÓN</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let det of vehiculoSeleccionado.detalles">
+            <td>{{ det.fecha }}</td>
+            <td>
+              <strong>{{ det.repuesto }}</strong>
+              <span class="cant-tag"> (x{{ det.cantidad }})</span>
+            </td>
+            <td>${{ det.costoBase | number: '1.2-2' }}</td>
+            <td [ngClass]="det.porcentajeCobertura > 0 ? 'txt-verde' : 'txt-rojo'">
+              <strong>
+                ${{ det.coberturaSeguro | number: '1.2-2' }} ({{ det.porcentajeCobertura }}%)
+              </strong>
+            </td>
+            <td>
+              <span *ngIf="det.penalizacionReincidencia > 0" class="txt-ambar">
+                +${{ det.penalizacionReincidencia | number: '1.2-2' }}
+              </span>
+              <span *ngIf="det.penalizacionReincidencia === 0">$0.00</span>
+            </td>
+            <td><strong>${{ det.gastoRealInstitucion | number: '1.2-2' }}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #sinReparaciones>
+      <div class="vacio-box">
+        Este vehículo no registra reparaciones ni repuestos en el periodo auditado.
+      </div>
+    </ng-template>
+
+    <div class="barra-total-detalle">
+      <span>Total Gasto Real Institución:</span>
+      <strong>${{ vehiculoSeleccionado.gastoNeto | number: '1.2-2' }}</strong>
+    </div>
+  </div>
+
+  <div *ngIf="tabDetalle === 'tecnicos'" class="card-panel">
+    <div class="grid-tecnicos">
+      <div>
+        <span class="lbl-tec">Placa / Modelo</span>
+        <strong>{{ vehiculoSeleccionado.placa }} · {{ vehiculoSeleccionado.modelo }}</strong>
+      </div>
+      <div>
+        <span class="lbl-tec">Institución Propietaria</span>
+        <strong>{{ vehiculoSeleccionado.institucionNombre || vehiculoSeleccionado.institucion }}</strong>
+      </div>
+      <div>
+        <span class="lbl-tec">Aseguradora / Póliza</span>
+        <strong>{{ vehiculoSeleccionado.aseguradoraNombre || vehiculoSeleccionado.aseguradora }} ({{ vehiculoSeleccionado.numeroPoliza }})</strong>
+      </div>
+      <div>
+        <span class="lbl-tec">Umbral Máximo de Depreciación</span>
+        <strong>${{ (vehiculoSeleccionado.umbralDepreciacion ?? vehiculoSeleccionado.umbralMaximo ?? 0) | number: '1.2-2' }}</strong>
+      </div>
+      <div>
+        <span class="lbl-tec">Presupuesto Anual Asignado</span>
+        <strong>${{ (vehiculoSeleccionado.presupuestoAnual ?? 0) | number: '1.2-2' }}</strong>
+      </div>
+      <div>
+        <span class="lbl-tec">Balance Presupuestario</span>
+        <strong [ngClass]="(vehiculoSeleccionado.balancePresupuesto ?? 0) < 0 ? 'txt-rojo' : 'txt-verde'">
+          {{ (vehiculoSeleccionado.balancePresupuesto ?? 0) >= 0 ? '+' : '' }}${{ (vehiculoSeleccionado.balancePresupuesto ?? 0) | number: '1.2-2' }}
+        </strong>
+      </div>
+      <div>
+        <span class="lbl-tec">Ahorro Cubierto por Seguro</span>
+        <strong class="txt-verde">${{ vehiculoSeleccionado.ahorroSeguros | number: '1.2-2' }}</strong>
+      </div>
+      <div>
+        <span class="lbl-tec">Índice de Desgaste Acumulado</span>
+        <strong>{{ vehiculoSeleccionado.porcentajeRiesgo }}% del umbral</strong>
+      </div>
+      <div>
+        <span class="lbl-tec">Diagnóstico Cruce de Tablas</span>
+        <strong>{{ vehiculoSeleccionado.hallazgoComparativo || 'Dentro de presupuesto y póliza' }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-resumen-inferior">
+    <div class="card-mini">
+      <div class="icono-azul">☰</div>
+      <div>
+        <span class="kpi-label">Total de reparaciones registradas</span>
+        <strong class="mini-num">{{ vehiculoSeleccionado.totalReparaciones }}</strong>
+        <small>Registros procesados por el motor Core.</small>
+      </div>
+    </div>
+
+    <div class="card-mini">
+      <div class="icono-verde">✓</div>
+      <div>
+        <span class="kpi-label">Estado de evaluación</span>
+        <strong class="mini-txt">Cruce financiero completado</strong>
+        <small>Los costos y coberturas fueron procesados correctamente.</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-detalle">
+    <span>CORE SYSTEM · AUDITORÍA INDIVIDUAL · 2026</span>
+    <button type="button" class="link-volver" (click)="volverAResultados()">
+      Volver al reporte consolidado →
+    </button>
+  </div>
+</section>

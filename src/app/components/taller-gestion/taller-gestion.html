@@ -1,0 +1,138 @@
+<div class="taller-container">
+  <div *ngIf="mensaje" class="banner-ok">{{ mensaje }}</div>
+  <div *ngIf="error" class="banner-err">{{ error }}</div>
+
+  <div class="grid-superior">
+    <div class="card-saas">
+      <h3>Catálogo de Repuestos ({{ repuestos.length }})</h3>
+      <form (ngSubmit)="guardarRepuesto()" class="form-vertical">
+        <div>
+          <label class="lbl-mini">Código de Pieza</label>
+          <input
+            type="text"
+            name="codigo"
+            [(ngModel)]="nuevoRepuesto.codigo"
+            placeholder="Ej: REP-001"
+            required
+          />
+        </div>
+        <div>
+          <label class="lbl-mini">Nombre del Repuesto</label>
+          <input
+            type="text"
+            name="nombre"
+            [(ngModel)]="nuevoRepuesto.nombre"
+            placeholder="Ej: Alternador de Motor"
+            required
+          />
+        </div>
+        <div>
+          <label class="lbl-mini">Precio Base ($)</label>
+          <input
+            type="number"
+            name="precioBase"
+            [(ngModel)]="nuevoRepuesto.precioBase"
+            placeholder="Ej: 450"
+            min="0.01"
+            step="0.01"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-azul">Agregar Repuesto</button>
+      </form>
+    </div>
+
+    <div class="card-saas">
+      <h3>Nueva Orden de Reparación</h3>
+      <div class="fila-dos">
+        <div>
+          <label>Vehículo</label>
+          <select [(ngModel)]="nuevaOrden.vehiculoId">
+            <option [value]="0">-- Seleccionar unidad --</option>
+            <option *ngFor="let v of vehiculos" [value]="v.id">
+              {{ v.placa }} - {{ v.modelo }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label>Fecha de Ingreso</label>
+          <input type="date" [(ngModel)]="nuevaOrden.fechaIngreso" />
+        </div>
+      </div>
+
+      <div class="box-detalle">
+        <label>Agregar Repuesto / Intervención</label>
+        <div class="fila-detalle">
+          <select [(ngModel)]="itemTemp.repuestoId" (change)="alSeleccionarRepuesto()">
+            <option [value]="0">-- Elegir repuesto --</option>
+            <option *ngFor="let r of repuestos" [value]="r.id">
+              {{ r.codigo }} - {{ r.nombre }} (${{ r.precioBase }})
+            </option>
+          </select>
+          <input type="number" [(ngModel)]="itemTemp.cantidad" min="1" placeholder="Cant." />
+          <label class="check-seguro">
+            <input type="checkbox" [(ngModel)]="itemTemp.cubiertoPorSeguro" />
+            Cubierto por seguro
+          </label>
+          <button type="button" class="btn-secundario" (click)="agregarDetalle()">+ Añadir</button>
+        </div>
+
+        <ul class="lista-items" *ngIf="nuevaOrden.detalles.length > 0">
+          <li *ngFor="let d of nuevaOrden.detalles; let i = index">
+            <span>
+              {{ d.cantidad }}x <strong>{{ nombreRepuesto(d.repuestoId) }}</strong> ($
+              {{ d.precioUnitario * d.cantidad | number: '1.2-2' }}) —
+              <em>{{ d.cubiertoPorSeguro ? 'Cubierto 100% Seguro' : 'Gasto Institución' }}</em>
+            </span>
+            <button type="button" class="btn-quitar" (click)="quitarDetalle(i)">✕</button>
+          </li>
+        </ul>
+      </div>
+
+      <button type="button" class="btn-azul" [disabled]="guardandoOrden" (click)="guardarOrden()">
+        {{ guardandoOrden ? 'Guardando Orden...' : 'Registrar Orden de Trabajo' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="card-saas">
+    <h3>Historial de Órdenes de Taller ({{ reparaciones.length }})</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Fecha</th>
+          <th>Vehículo</th>
+          <th>Jefe Taller</th>
+          <th>Repuestos</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let rep of reparaciones">
+          <td>{{ rep.id }}</td>
+          <td>{{ rep.fechaIngreso }}</td>
+          <td><strong>{{ rep.vehiculo.placa }}</strong> ({{ rep.vehiculo.modelo }})</td>
+          <td>{{ rep.jefeTaller.nombre }} {{ rep.jefeTaller.apellido }}</td>
+          <td>{{ rep.detalles.length }} ítem(s)</td>
+          <td>
+            <span class="pill" [class.completado]="rep.estado === 'COMPLETADO'">
+              {{ rep.estado }}
+            </span>
+          </td>
+          <td>
+            <button
+              *ngIf="rep.estado !== 'COMPLETADO'"
+              type="button"
+              class="btn-completar"
+              (click)="completarOrden(rep.id)"
+            >
+              Marcar Completado
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

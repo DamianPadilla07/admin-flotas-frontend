@@ -1,47 +1,99 @@
-<div style="font-family: Arial, sans-serif; background-color: #f4f7f6; min-height: 100vh; padding: 20px;">
-  
-  <!-- Encabezado Corporativo (Color UDLA) -->
-  <div style="max-width: 800px; margin: 0 auto 20px auto; background-color: #8a1538; color: white; padding: 15px 20px; border-radius: 8px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-    <h1 style="margin: 0; font-size: 24px;">Core Logístico - Panel de Administración MVC</h1>
-    <p style="margin: 5px 0 0 0; font-size: 14px;">Módulo de Alimentación para Auditoría de Flotas</p>
+<app-login *ngIf="!usuario" (loginExitoso)="sincronizarSesion()"></app-login>
+
+<div *ngIf="usuario" class="layout-saas">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-box">GF</div>
+      <span>Gestión de Flotas</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button
+        type="button"
+        [class.activo]="vistaActual === 'core'"
+        (click)="cambiarVista('core')"
+      >
+        Core · Auditoría
+      </button>
+
+      <button
+        *ngIf="authService.esAdministrador()"
+        type="button"
+        [class.activo]="vistaActual === 'flotas'"
+        (click)="cambiarVista('flotas')"
+      >
+        Flotas y Pólizas
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="vistaActual === 'vehiculos'"
+        (click)="cambiarVista('vehiculos')"
+      >
+        Vehículos
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="vistaActual === 'taller'"
+        (click)="cambiarVista('taller')"
+      >
+        Taller y Repuestos
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button type="button" class="btn-logout" (click)="salir()">Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="breadcrumb">
+        Core System / <strong>{{ vistaActual | uppercase }}</strong>
+      </div>
+      <div class="user-pill">
+        <span class="rol-tag">{{ usuario.rol.nombre }}</span>
+        <span>{{ usuario.nombre }} {{ usuario.apellido }}</span>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <app-auditoria-flotas *ngIf="vistaActual === 'core'"></app-auditoria-flotas>
+
+      <div *ngIf="vistaActual === 'flotas' && authService.esAdministrador()">
+        <div class="subtabs-flotas">
+          <button
+            type="button"
+            [class.activo]="subVistaFlotas === 'instituciones'"
+            (click)="subVistaFlotas = 'instituciones'"
+          >
+            1. Instituciones
+          </button>
+          <button
+            type="button"
+            [class.activo]="subVistaFlotas === 'aseguradoras'"
+            (click)="subVistaFlotas = 'aseguradoras'"
+          >
+            2. Aseguradoras
+          </button>
+          <button
+            type="button"
+            [class.activo]="subVistaFlotas === 'polizas'"
+            (click)="subVistaFlotas = 'polizas'"
+          >
+            3. Pólizas
+          </button>
+        </div>
+
+        <app-admin-instituciones *ngIf="subVistaFlotas === 'instituciones'"></app-admin-instituciones>
+        <app-admin-aseguradoras *ngIf="subVistaFlotas === 'aseguradoras'"></app-admin-aseguradoras>
+        <app-admin-polizas *ngIf="subVistaFlotas === 'polizas'"></app-admin-polizas>
+      </div>
+
+      <app-admin-vehiculos *ngIf="vistaActual === 'vehiculos'"></app-admin-vehiculos>
+
+      <app-taller-gestion *ngIf="vistaActual === 'taller'"></app-taller-gestion>
+    </main>
   </div>
-
-  <!-- Barra de Navegación (Pestañas) -->
-  <div style="max-width: 800px; margin: 0 auto 20px auto; display: flex; justify-content: center; gap: 10px;">
-
-    <!-- Nuevo botón al inicio del menú -->
-    <button (click)="cambiarVista('instituciones')" 
-            [ngStyle]="{'background-color': vistaActual === 'instituciones' ? '#673ab7' : '#ccc', 'color': vistaActual === 'instituciones' ? 'white' : '#333'}" 
-            style="padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s;">
-      1. Instituciones
-    </button>
-    
-    <button (click)="cambiarVista('aseguradoras')" 
-            [ngStyle]="{'background-color': vistaActual === 'aseguradoras' ? '#28a745' : '#ccc', 'color': vistaActual === 'aseguradoras' ? 'white' : '#333'}" 
-            style="padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s;">
-      2. Aseguradoras
-    </button>
-
-    <button (click)="cambiarVista('polizas')" 
-            [ngStyle]="{'background-color': vistaActual === 'polizas' ? '#ff9800' : '#ccc', 'color': vistaActual === 'polizas' ? 'white' : '#333'}" 
-            style="padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s;">
-      3. Pólizas
-    </button>
-
-    <button (click)="cambiarVista('vehiculos')" 
-            [ngStyle]="{'background-color': vistaActual === 'vehiculos' ? '#007bff' : '#ccc', 'color': vistaActual === 'vehiculos' ? 'white' : '#333'}" 
-            style="padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s;">
-      4. Vehículos
-    </button>
-
-  </div>
-
-  <!-- Contenedor Dinámico (Renderiza solo la vista activa) -->
-  <div style="max-width: 800px; margin: 0 auto;">
-    <app-admin-instituciones *ngIf="vistaActual === 'instituciones'"></app-admin-instituciones>
-    <app-admin-aseguradoras *ngIf="vistaActual === 'aseguradoras'"></app-admin-aseguradoras>
-    <app-admin-polizas *ngIf="vistaActual === 'polizas'"></app-admin-polizas>
-    <app-admin-vehiculos *ngIf="vistaActual === 'vehiculos'"></app-admin-vehiculos>
-  </div>
-
 </div>
