@@ -103,6 +103,7 @@ export class AuditoriaService {
   if (institucionId) params.institucionId = institucionId;
   if (fechaInicio) params.fechaInicio = fechaInicio;
   if (fechaFin) params.fechaFin = fechaFin;
+
   return this.http.get<any[]>(`${this.apiUrl}/depreciacion-marcas`, { params });
 }
 }

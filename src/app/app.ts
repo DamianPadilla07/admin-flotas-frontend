@@ -4,7 +4,7 @@ import { AdminVehiculosComponent } from './components/admin-vehiculos/admin-vehi
 import { AdminAseguradorasComponent } from './components/admin-aseguradoras/admin-aseguradoras';
 import { AdminPolizasComponent } from './components/admin-polizas/admin-polizas';
 import { AdminInstitucionesComponent } from './components/admin-instituciones/admin-instituciones';
-import { AuditoriaFlotasComponent } from './components/auditoria-flotas/auditoria-flotas';
+import { AuditoriaFlotas } from './components/auditoria-flotas/auditoria-flotas';
 import { LoginComponent } from './components/login/login';
 import { TallerGestionComponent } from './components/taller-gestion/taller-gestion';
 import { AuthService, UsuarioSesion } from './services/auth';
@@ -19,7 +19,7 @@ import { AuthService, UsuarioSesion } from './services/auth';
     AdminAseguradorasComponent,
     AdminPolizasComponent,
     AdminInstitucionesComponent,
-    AuditoriaFlotasComponent,
+    AuditoriaFlotas,
     TallerGestionComponent,
   ],
   templateUrl: './app.html',
