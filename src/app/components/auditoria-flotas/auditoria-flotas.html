@@ -193,6 +193,88 @@
     </div>
   </div>
 
+  <!-- NUEVO REPORTE: DEPRECIACIÓN POR MARCA EN RANGO DE FECHAS -->
+  <div class="card-panel" style="margin-top: 24px;">
+    <div class="tabla-header">
+      <div>
+        <h2>Análisis de depreciación por marca</h2>
+        <p>Ranking de desgaste acumulado por fabricante según reparaciones entre {{ fechaInicio }} y {{ fechaFin }}.</p>
+      </div>
+      <span
+        *ngIf="reporteMarcas.length > 0"
+        class="estado-pill pill-baja"
+      >
+        <span class="punto"></span>
+        MAYOR DEPRECIACIÓN: {{ reporteMarcas[0].marca }} (${{ reporteMarcas[0].costoDepreciacionAcumulado | number: '1.2-2' }})
+      </span>
+    </div>
+
+    <div class="tabla-scroll" *ngIf="reporteMarcas.length > 0; else sinMarcas">
+      <table>
+        <thead>
+          <tr>
+            <th>RANKING</th>
+            <th>MARCA</th>
+            <th>UNIDADES</th>
+            <th>ÓRDENES EN PERIODO</th>
+            <th>UMBRAL TOTAL MARCA</th>
+            <th>DEPRECIACIÓN ACUMULADA</th>
+            <th>% DEPRECIACIÓN</th>
+            <th>DIAGNÓSTICO MARCA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let m of reporteMarcas; let i = index"
+            [style.background]="i === 0 && m.costoDepreciacionAcumulado > 0 ? '#fffbeb' : 'transparent'"
+          >
+            <td><strong>#{{ i + 1 }}</strong></td>
+            <td>
+              <strong>{{ m.marca }}</strong>
+              <span
+                *ngIf="i === 0 && m.costoDepreciacionAcumulado > 0"
+                class="cant-tag txt-rojo"
+              >
+                (Mayor desgaste)
+              </span>
+            </td>
+            <td>{{ m.cantidadVehiculos }}</td>
+            <td>{{ m.cantidadReparaciones }}</td>
+            <td>${{ m.umbralTotalMarca | number: '1.2-2' }}</td>
+            <td class="txt-rojo">
+              <strong>${{ m.costoDepreciacionAcumulado | number: '1.2-2' }}</strong>
+            </td>
+            <td><strong>{{ m.porcentajeDepreciacion }}%</strong></td>
+            <td>
+              <span
+                class="estado-pill"
+                [ngClass]="{
+                  'pill-baja': m.estadoMarca === 'DAR DE BAJA',
+                  'pill-rentable': m.estadoMarca === 'RENTABLE',
+                  'pill-observacion': m.estadoMarca === 'EN OBSERVACIÓN'
+                }"
+              >
+                <span class="punto"></span>
+                {{ m.estadoMarca }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #sinMarcas>
+      <div class="vacio-box">
+        No se registran marcas con intervenciones en el rango de fechas seleccionado.
+      </div>
+    </ng-template>
+
+    <div class="tabla-footer">
+      <span>Marcas evaluadas en el periodo: {{ reporteMarcas.length }}</span>
+      <span class="estado-completado">Cruce por fabricante completado</span>
+    </div>
+  </div>
+
   <div class="footer-marca">CORE SYSTEM · REPORTE CONSOLIDADO · 2026</div>
 </section>
 

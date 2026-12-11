@@ -27,6 +27,7 @@ export class AuditoriaFlotasComponent implements OnInit {
 
   resumen: ResumenFlota | null = null;
   auditorias: AuditoriaVehiculo[] = [];
+  reporteMarcas: any[] = [];
   vehiculoSeleccionado: AuditoriaVehiculo | null = null;
   tabDetalle: 'repuestos' | 'tecnicos' = 'repuestos';
 
@@ -67,10 +68,16 @@ export class AuditoriaFlotasComponent implements OnInit {
         this.fechaInicio,
         this.fechaFin
       ),
+      marcas: this.auditoriaService.getDepreciacionPorMarca(
+        this.institucionSeleccionada,
+        this.fechaInicio,
+        this.fechaFin
+      ),
     }).subscribe({
-      next: ({ resumen, vehiculos }) => {
+      next: ({ resumen, vehiculos, marcas }) => {
         this.resumen = resumen;
         this.auditorias = vehiculos;
+        this.reporteMarcas = marcas;
         this.cargando = false;
         this.pasoActual = 'resultados';
         this.cdr.detectChanges();

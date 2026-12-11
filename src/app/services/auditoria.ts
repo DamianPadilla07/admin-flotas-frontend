@@ -97,4 +97,12 @@ export class AuditoriaService {
     }
     return params;
   }
+
+ getDepreciacionPorMarca(institucionId?: number | null, fechaInicio?: string, fechaFin?: string): Observable<any[]> {
+  let params: any = {};
+  if (institucionId) params.institucionId = institucionId;
+  if (fechaInicio) params.fechaInicio = fechaInicio;
+  if (fechaFin) params.fechaFin = fechaFin;
+  return this.http.get<any[]>(`${this.apiUrl}/depreciacion-marcas`, { params });
+}
 }
